@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberSoft Airbnb | API Learning Center</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-body-tertiary">
+  <header class="hero py-5">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <a class="brand text-decoration-none" href="https://demo5.cybersoft.edu.vn/" target="_blank"
+          rel="noreferrer"><span class="brand-icon">⌂</span><span><strong>CYBERSOFT AIRBNB</strong><small
+              class="d-block brand-sub">API Learning Center</small></span></a>
+        <span class="badge rounded-pill hero-pill">REACTJS · API PRACTICE</span>
+      </div>
+      <div class="mt-4"><span class="badge hero-tag">GET API</span>
+        <h1 class="display-5 fw-bold mt-3">Pagination &amp; Search API</h1>
+        <p class="lead lg:col-8 hero-lead">Phân tích API phân trang tìm kiếm vị trí – từ Request đến Response và nghiệp
+          vụ khám phá địa điểm trong ứng dụng Airbnb.</p>
+        <div class="endpoint d-inline-flex flex-wrap align-items-center gap-3 p-3 rounded-3"><b
+            class="badge text-bg-success">GET</b><code>/api/vi-tri/phan-trang-tim-kiem</code></div>
+        <div class="mt-3 small hero-note">Giao diện tham chiếu: <a class="hero-link"
+            href="https://demo5.cybersoft.edu.vn/" target="_blank" rel="noreferrer">CyberSoft Airbnb Demo 5 (Nhấn vào link để xem demo)</a></div>
+      </div>
+    </div>
+  </header>
+  <aside class="quick-nav" aria-label="Điều hướng nội dung">
+    <div class="quick-nav-title">NỘI DUNG</div>
+    <a href="#overview" class="quick-link active"><span>01</span> Tổng quan</a>
+    <a href="#business" class="quick-link"><span>02</span> Nghiệp vụ</a>
+    <a href="#input" class="quick-link"><span>03</span> Input</a>
+    <a href="#output" class="quick-link"><span>04</span> Output</a>
+    <a href="#flow" class="quick-link"><span>05</span> Quy trình</a>
+    <a href="#overall-flow" class="quick-link"><span>06</span> Luồng tổng thể</a>
+  </aside>
+  <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Mở menu nội dung">☰ <span>Mục lục</span></button>
+  <main class="container landing-content py-4 lg:py-5">
+    <section class="content-section" id="overview">
+      <span class="eyebrow">01 · OVERVIEW</span>
+      <h2 class="h2 fw-bold mt-2">Tổng quan API</h2>
+      <p class="text-secondary">API lấy danh sách địa điểm trong hệ thống Airbnb, hỗ trợ tìm kiếm theo từ khóa và chia
+        dữ liệu thành từng trang.</p>
+      <ul class="feature-list my-3">
+        <li>
+          <span class="feature-icon" aria-hidden="true">⌕</span>
+          <div><strong>Search</strong> – Tìm địa điểm theo tên vị trí, ví dụ Quận 1 hoặc Hải Châu.</div>
+        </li>
+        <li>
+          <span class="feature-icon" aria-hidden="true">▤</span>
+          <div><strong>Pagination</strong> – Phân trang và tải số lượng địa điểm cần thiết cho trang hiện tại.</div>
+        </li>
+      </ul>
+      <figure class="flow-image">
+        <button type="button" class="zoomable" data-src="images/nghiep-vu-thuc-te.svg"
+          data-caption="Nghiệp vụ thực tế"><img src="./images/api-swagger.png"
+            alt="Nghiệp vụ thực tế: người dùng xem danh sách địa điểm, nhập từ khóa hoặc chuyển trang, chọn một địa điểm, rồi ứng dụng dùng ID địa điểm để gọi API danh sách phòng"></button>
+      </figure>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle">
+          <thead>
+            <tr>
+              <th>Thành phần</th>
+              <th>Ý nghĩa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Method</td>
+              <td>GET</td>
+            </tr>
+            <tr>
+              <td>Endpoint</td>
+              <td><code>/api/vi-tri/phan-trang-tim-kiem</code></td>
+            </tr>
+            <tr>
+              <td>Input</td>
+              <td>pageIndex, pageSize, keyword</td>
+            </tr>
+            <tr>
+              <td>Output</td>
+              <td>JSON gồm totalRow và data</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="content-section" id="business"><span class="eyebrow">02 · BUSINESS</span>
+      <h2 class="h2 fw-bold mt-2">Nghiệp vụ sử dụng API trong hệ thống Airbnb</h2>
+      <p class="text-secondary">API vị trí có thể tham gia vào các nghiệp vụ sau:
+      </p>
+      <div class="usecase-list">
+        <article class="usecase">
+          <h3 class="h6 fw-bold mb-1">Nghiệp vụ 1: Hiển thị danh sách địa điểm có giới hạn số lượng</h3>
+          <p class="mb-0">Trang chủ gọi API với <code>pageIndex=1</code>, <code>pageSize=8</code> để lấy 8 địa điểm
+            đầu tiên, rồi render data lên UI. Nếu muốn thay đổi số lượng địa điểm trả về của API thì chỉ cần đổi giá trị
+            của <code>pageSize</code>. Ví dụ: <code>pageSize=4</code> như hình minh họa số 2 (bấm vào ảnh để xem lớn)
+          </p>
+          <div class="usecase-images">
+            <button type="button" class="zoomable" data-src="./images/nv1-2.png"
+              data-caption="Danh sách 8 địa điểm đầu tiên"><img src="./images/nv1-2.png"
+                alt="Danh sách 8 địa điểm đầu tiên" loading="lazy"></button>
+            <button type="button" class="zoomable" data-src="./images/nv1-1.jpeg"
+              data-caption="Danh sách 4 địa điểm đầu tiên"><img src="./images/nv1-1.jpeg"
+                alt="Danh sách 4 địa điểm đầu tiên" loading="lazy"></button>
+
+
+          </div>
+        </article>
+        <article class="usecase">
+          <h3 class="h6 fw-bold mb-1">Nghiệp vụ 2: Ô tìm kiếm địa điểm</h3>
+          <p class="mb-0">Khi người dùng gõ “Quận”, Frontend gửi <code>keyword=Quận</code> và hiển thị gợi ý các
+            <code>tenViTri</code> có chứa cụm từ tìm kiếm. Nên dùng debounce để không gọi API sau mỗi lần gõ phím.
+          </p>
+          <div class="usecase-images">
+            <button type="button" class="zoomable" data-src="./images/nv2-2.png" data-caption="Kết quả test API"><img
+                src="./images/nv2-2.png" alt="Kết quả test API" loading="lazy"></button>
+            <button type="button" class="zoomable" data-src="./images/nv2-1.png"
+              data-caption="Minh họa UI tìm kiếm"><img src="./images/nv2-1.png" alt="Minh họa UI tìm kiếm"
+                loading="lazy"></button>
+          </div>
+        </article>
+        <article class="usecase">
+          <h3 class="h6 fw-bold mb-1">Nghiệp vụ 3: Phân trang cho trang kết quả tìm kiếm</h3>
+          <p class="mb-0">Dựa vào <code>totalRow</code> (tổng số lượng địa điểm được trả về từ BE) và <code>pageSize</code> (số lượng địa điểm / mỗi trang) để tính số trang cần phân chia. Khi người dùng bấm sang trang khác, chỉ cần đổi <code>pageIndex</code> rồi gọi lại
+            API.</p>
+          <div class="code-block">
+            <button type="button" class="btn btn-sm btn-light copy-code">Copy</button>
+            <pre><code class="language-js">const totalRow = 23;
+const pageSize = 8;
+
+const totalPages = Math.ceil(totalRow / pageSize);
+
+console.log(totalPages); // 3</code></pre>
+          </div>
+          <p class="mb-1 fw-semibold">Kết quả:</p>
+          <ul class="mb-3">
+            <li>Trang 1: 8 địa điểm. (<code>pageIndex=1</code>)</li>
+            <li>Trang 2: 8 địa điểm. (<code>pageIndex=2</code>)</li>
+            <li>Trang 3: 7 địa điểm. (<code>pageIndex=3</code>)</li>
+          </ul>
+          <div class="usecase-images">
+            <button type="button" class="zoomable" data-src="./images/nv3-1.png"
+              data-caption="Minh họa phân trang tìm kiếm"><img src="./images/nv3-1.png"
+                alt="Minh họa phân trang tìm kiếm" loading="lazy"></button>
+           
+          </div>
+        </article>
+        <article class="usecase">
+          <h3 class="h6 fw-bold mb-1">Nghiệp vụ 4: Trang quản trị vị trí (Admin)</h3>
+          <p class="mb-0">Admin xem danh sách vị trí dạng bảng, tìm nhanh theo tên vị trí và phân trang.</p>
+          <div class="usecase-images">
+            <button type="button" class="zoomable" data-src="./images/nv4-1.png"
+              data-caption="Minh họa tìm kiếm ở Admin"><img src="./images/nv4-1.png"
+                alt="Minh họa tìm kiếm ở Admin" loading="lazy"></button>
+           
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="content-section" id="input"><span class="eyebrow">03 · REQUEST</span>
+      <h2 class="h2 fw-bold mt-2">Phân tích Input</h2>
+      <p class="text-secondary">Frontend gửi 3 tham số qua Query Parameters.</p>
+      <div class="card shadow-sm my-3 playground">
+        <div class="card-body">
+          <div class="playground-head">
+            <h3 class="h5 mb-1">Thử thay đổi Input</h3>
+            <p class="small text-secondary mb-0">Request URL bên dưới tự cập nhật khi bạn thay đổi giá trị.</p>
+          </div>
+          <div class="row g-3">
+            <div class="md:col-4 field">
+              <label class="field-label" for="pageIndex"><code>pageIndex</code><span
+                  class="field-type">number</span></label>
+              <input class="form-control" id="pageIndex" type="number" min="1" step="1" value="1" inputmode="numeric"
+                aria-describedby="pageIndexHelp">
+              <small id="pageIndexHelp" class="field-help">Trang cần lấy, bắt đầu từ 1.</small>
+            </div>
+            <div class="md:col-4 field">
+              <label class="field-label" for="pageSize"><code>pageSize</code><span
+                  class="field-type">number</span></label>
+              <select class="form-select" id="pageSize" aria-describedby="pageSizeHelp">
+                <option>4</option>
+                <option selected>8</option>
+                <option>12</option>
+                <option>20</option>
+              </select>
+              <small id="pageSizeHelp" class="field-help">Số địa điểm tối đa mỗi trang.</small>
+            </div>
+            <div class="md:col-4 field">
+              <label class="field-label" for="keyword"><code>keyword</code><span
+                  class="field-type">string</span></label>
+              <input class="form-control" id="keyword" type="search" placeholder="Ví dụ: Quận 1" autocomplete="off"
+                aria-describedby="keywordHelp">
+              <small id="keywordHelp" class="field-help">Tìm theo tên vị trí. Có thể để trống.</small>
+            </div>
+          </div>
+          <div class="request-box mt-4" aria-live="polite">
+            <div class="request-box-head">
+              <span class="d-flex align-items-center gap-2"><b class="method-tag">GET</b><strong>Request
+                  URL</strong></span>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="copyUrl">Copy URL</button>
+            </div>
+            <code id="requestUrl" class="d-block text-break"></code>
+          </div>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-bordered">
+          <thead>
+            <tr>
+              <th>Parameter</th>
+              <th>Type</th>
+              <th>Chức năng</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>pageIndex</td>
+              <td>Integer</td>
+              <td>Trang cần lấy</td>
+            </tr>
+            <tr>
+              <td>pageSize</td>
+              <td>Integer</td>
+              <td>Số địa điểm mỗi trang</td>
+            </tr>
+            <tr>
+              <td>keyword</td>
+              <td>String</td>
+              <td>Giá trị tìm kiếm theo trường tenViTri</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="content-section" id="output"><span class="eyebrow">04 · RESPONSE</span>
+      <h2 class="h2 fw-bold mt-2">Phân tích Output</h2>
+      <p class="text-secondary">Backend trả về trạng thái, metadata phân trang và danh sách địa điểm.</p>
+      <pre><code>{
+          "statusCode": 200,
+          "content": {
+          "pageIndex": 1,
+          "pageSize": 4,
+          "totalRow": 23,
+          "keywords": null,
+          "data": [
+          {
+          "id": 1,
+          "tenViTri": "Quận 1",
+          "tinhThanh": "Hồ Chí Minh",
+          "quocGia": "Việt Nam",
+          "hinhAnh": "https://airbnbnew.cybersoft.edu.vn/images/vt1.jpg"
+          },
+          {
+          "id": 2,
+          "tenViTri": "Cái Răng",
+          "tinhThanh": "Cần Thơ",
+          "quocGia": "Việt Nam",
+          "hinhAnh": "https://airbnbnew.cybersoft.edu.vn/images/vt2.jpg"
+          },
+          {
+          "id": 3,
+          "tenViTri": "Hòn Rùa",
+          "tinhThanh": "Nha Trang",
+          "quocGia": "Việt Nam",
+          "hinhAnh": "https://airbnbnew.cybersoft.edu.vn/images/vt3.jpg"
+          },
+          {
+          "id": 4,
+          "tenViTri": "Hoàn Kiếm",
+          "tinhThanh": "Hà Nội",
+          "quocGia": "Việt Nam",
+          "hinhAnh": "https://airbnbnew.cybersoft.edu.vn/images/vt4.jpg"
+          }
+          ]
+          },
+          "dateTime": "2026-12-08T05:47:07.7599351+07:00"
+          }</code></pre>
+      <div class="table-responsive">
+        <table class="table table-striped">
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Ý nghĩa</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>statusCode</td>
+              <td>Trạng thái xử lý</td>
+            </tr>
+            <tr>
+              <td>content</td>
+              <td>Dữ liệu chính</td>
+            </tr>
+            <tr>
+              <td>pageIndex</td>
+              <td>Trang hiện tại</td>
+            </tr>
+            <tr>
+              <td>pageSize</td>
+              <td>Số địa điểm mỗi trang</td>
+            </tr>
+            <tr>
+              <td>totalRow</td>
+              <td>Tổng số địa điểm phù hợp</td>
+            </tr>
+            <tr>
+              <td>keywords</td>
+              <td>Metadata từ khóa trong response</td>
+            </tr>
+            <tr>
+              <td>data</td>
+              <td>Mảng địa điểm</td>
+            </tr>
+            <tr>
+              <td>dateTime</td>
+              <td>Thời gian phản hồi</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-info"><strong>Điểm quan trọng:</strong> <code>totalRow</code> là tổng số địa điểm phù hợp với truy vấn trên Backend.</div>
+    </section>
+    <section class="content-section" id="flow"><span class="eyebrow">05 · PROCESS</span>
+      <h2 class="h2 fw-bold mt-2">Quy trình xử lý API</h2>
+      <div class="list-group my-3">
+        <div class="list-group-item"><strong>1. Người dùng thao tác</strong>
+          <p class="mb-0 text-secondary">Nhập từ khóa hoặc chọn trang trên giao diện.</p>
+        </div>
+        <div class="list-group-item"><strong>2. ReactJS gửi Request</strong>
+          <p class="mb-0 text-secondary">Axios truyền pageIndex, pageSize, keyword.</p>
+        </div>
+        <div class="list-group-item"><strong>3. Backend nhận dữ liệu</strong>
+          <p class="mb-0 text-secondary">Đọc Query Parameters.</p>
+        </div>
+        <div class="list-group-item"><strong>4. Database tìm kiếm</strong>
+          <p class="mb-0 text-secondary">Lọc theo trường tenViTri với từ khóa.</p>
+        </div>
+        <div class="list-group-item"><strong>5. Backend phân trang</strong>
+          <p class="mb-0 text-secondary">Lấy các địa điểm phù hợp với trang yêu cầu.</p>
+        </div>
+        <div class="list-group-item"><strong>6. Trả về JSON</strong>
+          <p class="mb-0 text-secondary">Backend trả totalRow, pageIndex, pageSize, data.</p>
+        </div>
+        <div class="list-group-item"><strong>7. ReactJS cập nhật UI</strong>
+          <p class="mb-0 text-secondary">Render danh sách địa điểm và điều khiển phân trang.</p>
+        </div>
+      </div>
+    </section>
+    <section class="content-section" id="overall-flow"><span class="eyebrow">06 · FLOW</span>
+      <h2 class="h2 fw-bold mt-2">Minh họa luồng hoạt động tổng thể</h2>
+      <p class="text-secondary">Từ lúc người dùng mở trang chủ đến khi hiển thị danh sách địa điểm, và các thao tác
+        khiến Frontend gọi lại API.</p>
+      <div class="flow-legend" aria-hidden="true"><span class="lg-user">Người dùng</span><span
+          class="lg-fe">Frontend</span><span class="lg-be">Backend</span><span class="lg-db">Database</span><span
+          class="lg-next">API khác</span></div>
+      <div class="flowchart-wrap">
+        <svg class="flowchart" viewBox="0 0 600 846" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">Luồng hoạt động tổng thể của API phân trang tìm kiếm vị trí</title>
+          <desc id="flowDesc">Người dùng truy cập trang chủ, Frontend gọi API, Backend tìm kiếm theo tenViTri trong
+            Database và trả JSON; Frontend render danh sách. Khi người dùng chọn trang khác hoặc nhập từ khóa thì gọi
+            lại API; khi chọn địa điểm thì gọi API lấy danh sách phòng.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+              orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" />
+            </marker>
+          </defs>
+          <g class="n-user">
+            <rect x="140" y="20" width="320" height="44" rx="10" /><text x="300" y="42.0">Người dùng truy cập trang
+              chủ</text>
+          </g>
+          <g class="n-fe">
+            <rect x="140" y="90" width="320" height="44" rx="10" /><text x="300" y="112.0">Frontend ReactJS</text>
+          </g>
+          <g class="n-fe">
+            <rect x="140" y="160" width="320" height="44" rx="10" /><text x="300" y="182.0">Gọi API phân trang tìm kiếm
+              vị trí</text>
+          </g>
+          <g class="n-be">
+            <rect x="140" y="230" width="320" height="44" rx="10" /><text x="300" y="252.0">Backend nhận pageIndex,
+              pageSize, keyword</text>
+          </g>
+          <g class="n-be">
+            <rect x="140" y="300" width="320" height="44" rx="10" /><text x="300" y="322.0">Tìm kiếm trên trường
+              tenViTri</text>
+          </g>
+          <g class="n-db">
+            <rect x="140" y="370" width="320" height="44" rx="10" /><text x="300" y="392.0">Truy vấn Database</text>
+          </g>
+          <g class="n-be">
+            <rect x="140" y="440" width="320" height="44" rx="10" /><text x="300" y="462.0">Trả về JSON Response</text>
+          </g>
+          <g class="n-fe">
+            <rect x="140" y="510" width="320" height="44" rx="10" /><text x="300" y="532.0">Frontend nhận
+              content.data</text>
+          </g>
+          <g class="n-fe">
+            <rect x="140" y="580" width="320" height="44" rx="10" /><text x="300" y="602.0">Render danh sách địa
+              điểm</text>
+          </g>
+          <path class="edge" d="M300 64 V88" />
+          <path class="edge" d="M300 134 V158" />
+          <path class="edge" d="M300 204 V228" />
+          <path class="edge" d="M300 274 V298" />
+          <path class="edge" d="M300 344 V368" />
+          <path class="edge" d="M300 414 V438" />
+          <path class="edge" d="M300 484 V508" />
+          <path class="edge" d="M300 554 V578" />
+          <path class="edge" d="M300 624 V652" />
+          <g class="n-user n-decision">
+            <path d="M300 654 L410 700 L300 746 L190 700 Z" /><text x="300" y="700">Người dùng thao tác?</text>
+          </g>
+          <path class="edge" d="M410 700 H570 V182.0 H462" />
+          <path class="edge" d="M190 700 H30 V182.0 H138" />
+          <text class="edge-label" x="490" y="690">Chọn trang khác</text>
+          <text class="edge-label" x="110" y="690">Nhập từ khóa</text>
+          <path class="edge" d="M300 746 V780" />
+          <text class="edge-label" x="310" y="766" style="text-anchor:start">Chọn địa điểm</text>
+          <g class="n-next">
+            <rect x="140" y="782" width="320" height="44" rx="10" /><text x="300" y="804.0">Gọi API lấy danh sách
+              phòng</text>
+          </g>
+        </svg>
+      </div>
+    </section>
+  </main>
+  <footer class="border-top bg-white py-3">
+    <div class="container d-flex justify-content-between small text-secondary fw-semibold"><span>CYBERSOFT · REACTJS
+        LEARNING</span><span>API Lesson 01</span></div>
+  </footer>
+  <dialog class="lightbox" id="lightbox" aria-label="Xem ảnh">
+    <button type="button" class="lightbox-close" aria-label="Đóng">×</button>
+    <img id="lightboxImg" alt="">
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </dialog>
+  <script src="app.js"></script>
+  <script type="module"
+    src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
